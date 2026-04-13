@@ -292,7 +292,7 @@ panels:
         editorMode: code
         expr: >-
           sum by (tenant)
-          (rate(pyroscope_distributor_received_decompressed_bytes_sum{cluster=~"$cluster",namespace=~"$namespace"}[$__rate_interval]))
+          (histogram_sum(rate(pyroscope_distributor_received_decompressed_bytes{cluster=~"$cluster",namespace=~"$namespace"}[$__rate_interval])))
         hide: false
         legendFormat: __auto
         range: true
@@ -373,7 +373,7 @@ panels:
         editorMode: code
         expr: >-
           sum by (tenant)
-          (rate(pyroscope_distributor_received_decompressed_bytes_count{cluster=~"$cluster",namespace=~"$namespace"}[$__rate_interval]))
+          (histogram_count(rate(pyroscope_distributor_received_decompressed_bytes{cluster=~"$cluster",namespace=~"$namespace"}[$__rate_interval])))
         legendFormat: __auto
         range: true
         refId: A
@@ -664,8 +664,8 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: >-
-          histogram_quantile(0.999, sum by (le,status_code)
-          (rate(pyroscope_request_duration_seconds_bucket{
+          histogram_quantile(0.999, sum by (status_code)
+          (rate(pyroscope_request_duration_seconds{
               {{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
               route=~".*pusher.*|.*ingest.*",
               status_code="200",
@@ -679,8 +679,8 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: >-
-          histogram_quantile(0.99, sum by (le,status_code)
-          (rate(pyroscope_request_duration_seconds_bucket{
+          histogram_quantile(0.99, sum by (status_code)
+          (rate(pyroscope_request_duration_seconds{
               {{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
               route=~".*pusher.*|.*ingest.*",
               status_code="200",
@@ -694,8 +694,8 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: >-
-          histogram_quantile(0.95, sum by (le,status_code)
-          (rate(pyroscope_request_duration_seconds_bucket{
+          histogram_quantile(0.95, sum by (status_code)
+          (rate(pyroscope_request_duration_seconds{
               {{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
               route=~".*pusher.*|.*ingest.*",
               status_code="200",
@@ -709,8 +709,8 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: >-
-          histogram_quantile(0.50, sum by (le,status_code)
-          (rate(pyroscope_request_duration_seconds_bucket{
+          histogram_quantile(0.50, sum by (status_code)
+          (rate(pyroscope_request_duration_seconds{
               {{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
               route=~".*pusher.*|.*ingest.*",
               status_code="200",
@@ -724,17 +724,11 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: |-
-          sum (rate(pyroscope_request_duration_seconds_sum{
+          histogram_avg(sum (rate(pyroscope_request_duration_seconds{
               {{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
               route=~".*pusher.*|.*ingest.*",
               status_code="200",
-          }[$__rate_interval]))
-          /
-          sum (rate(pyroscope_request_duration_seconds_count{
-              {{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
-              route=~".*pusher.*|.*ingest.*",
-              status_code="200",
-          }[$__rate_interval]))
+          }[$__rate_interval])))
         hide: false
         legendFormat: avg
         range: true
@@ -886,12 +880,12 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: |-
-          sum by (status_code) (rate(
-              pyroscope_request_duration_seconds_count{
+          sum by (status_code) (histogram_count(rate(
+              pyroscope_request_duration_seconds{
                   namespace="$namespace",
                   container="cortex-gw",
                   route=~".*push.*|.*ingest.*",
-              }[1m])
+              }[1m]))
           )
         hide: false
         legendFormat: __auto
@@ -1694,8 +1688,8 @@ panels:
               uid: ${datasource}
             editorMode: code
             expr: >-
-              histogram_quantile(0.99, sum by (le,pod)
-              (rate(pyroscope_request_duration_seconds_bucket{
+              histogram_quantile(0.99, sum by (pod)
+              (rate(pyroscope_request_duration_seconds{
                   namespace="$namespace",
                   container="distributor",
                   route=~".*pusher.*|.*ingest.*",
@@ -1710,8 +1704,8 @@ panels:
               uid: ${datasource}
             editorMode: code
             expr: >-
-              histogram_quantile(0.99, sum by (le)
-              (rate(pyroscope_request_duration_seconds_bucket{
+              histogram_quantile(0.99,
+              sum(rate(pyroscope_request_duration_seconds{
                   namespace="$namespace",
                   container="distributor",
                   route=~".*pusher.*|.*ingest.*",
@@ -1872,12 +1866,12 @@ panels:
               uid: ${datasource}
             editorMode: code
             expr: |-
-              sum by (status_code) (rate(
-                  pyroscope_request_duration_seconds_count{
+              sum by (status_code) (histogram_count(rate(
+                  pyroscope_request_duration_seconds{
                       namespace="$namespace",
                       container="distributor",
                       route=~".*push.*|.*ingest.*",
-                  }[1m])
+                  }[1m]))
               )
             instant: false
             legendFormat: __auto
@@ -1968,11 +1962,11 @@ panels:
             editorMode: code
             expr: >-
               histogram_quantile(0.99,
-              sum(rate(pyroscope_write_path_downstream_request_duration_seconds_bucket{
+              sum(rate(pyroscope_write_path_downstream_request_duration_seconds{
                   namespace="$namespace",
                   status="200",
                   primary="1",
-              }[$__rate_interval])) by (le,route,pod))
+              }[$__rate_interval])) by (route,pod))
             hide: false
             instant: false
             legendFormat: p99 primary {{"{{pod}} => {{route}}"}}
@@ -1984,11 +1978,11 @@ panels:
             editorMode: code
             expr: >-
               histogram_quantile(0.99,
-              sum(rate(pyroscope_write_path_downstream_request_duration_seconds_bucket{
+              sum(rate(pyroscope_write_path_downstream_request_duration_seconds{
                   namespace="$namespace",
                   status="200",
                   primary!="1",
-              }[$__rate_interval])) by (le,route,pod))
+              }[$__rate_interval])) by (route,pod))
             hide: false
             instant: false
             legendFormat: p99 secondary {{"{{pod}} => {{route}}"}}
@@ -2146,10 +2140,10 @@ panels:
               uid: ${datasource}
             editorMode: code
             expr: >-
-              sum(irate(pyroscope_write_path_downstream_request_duration_seconds_count{
+              sum(histogram_count(irate(pyroscope_write_path_downstream_request_duration_seconds{
                   namespace="$namespace",
                   primary="1",
-              }[$__rate_interval])) by (status,route)
+              }[$__rate_interval]))) by (status,route)
             instant: false
             legendFormat: primary {{"{{route}} {{status}}"}}
             range: true
@@ -2159,10 +2153,10 @@ panels:
               uid: ${datasource}
             editorMode: code
             expr: >-
-              sum(irate(pyroscope_write_path_downstream_request_duration_seconds_count{
+              sum(histogram_count(irate(pyroscope_write_path_downstream_request_duration_seconds{
                   namespace="$namespace",
                   primary="0",
-              }[$__rate_interval])) by (status,route)
+              }[$__rate_interval]))) by (status,route)
             hide: false
             instant: false
             legendFormat: secondary {{"{{route}} {{status}}"}}
@@ -2497,12 +2491,12 @@ panels:
               uid: ${datasource}
             editorMode: code
             expr: |-
-              sum by (pod) (rate(
-                  pyroscope_request_duration_seconds_count{
+              sum by (pod) (histogram_count(rate(
+                  pyroscope_request_duration_seconds{
                       namespace="$namespace",
                       container="distributor",
                       route=~".*push.*|.*ingest.*",
-                  }[1m])
+                  }[1m]))
               )
             instant: false
             legendFormat: __auto
@@ -2610,7 +2604,7 @@ panels:
             method="gRPC",
             # status_code="success",
             route="/segmentwriter.v1.SegmentWriterService/Push",
-          }[$__rate_interval])) by (le,pod))
+          }[$__rate_interval])) by (pod))
         hide: false
         instant: false
         legendFormat: p99 {{"{{pod}}"}}
@@ -2626,7 +2620,7 @@ panels:
             method="gRPC",
             # status_code="success",
             route="/segmentwriter.v1.SegmentWriterService/Push",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p99 overall
@@ -2642,7 +2636,7 @@ panels:
             method="gRPC",
             # status_code="success",
             route="/segmentwriter.v1.SegmentWriterService/Push",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p90 overall
@@ -2654,12 +2648,12 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.50,
-          sum(rate(pyroscope_request_duration_seconds_bucket{
+          sum(rate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             # status_code="success",
             route="/segmentwriter.v1.SegmentWriterService/Push",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p50 overall
@@ -2817,11 +2811,11 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: |-
-          sum(irate(pyroscope_request_duration_seconds_count{
+          sum(histogram_count(irate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/segmentwriter.v1.SegmentWriterService/Push",
-          }[$__rate_interval])) by (status_code)
+          }[$__rate_interval]))) by (status_code)
         instant: false
         legendFormat: __auto
         range: true
@@ -2914,8 +2908,8 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.99,
-          sum(rate(pyroscope_segment_writer_upload_duration_seconds_bucket{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
-          by (le,pod))
+          sum(rate(pyroscope_segment_writer_upload_duration_seconds{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
+          by (pod))
         hide: false
         instant: false
         legendFormat: p99 {{"{{pod}}"}}
@@ -2927,8 +2921,7 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.99,
-          sum(rate(pyroscope_segment_writer_upload_duration_seconds_bucket{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
-          by (le))
+          sum(rate(pyroscope_segment_writer_upload_duration_seconds{namespace="$namespace",container="segment-writer"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p99 overall
@@ -2940,8 +2933,7 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.90,
-          sum(rate(pyroscope_segment_writer_upload_duration_seconds_bucket{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
-          by (le))
+          sum(rate(pyroscope_segment_writer_upload_duration_seconds{namespace="$namespace",container="segment-writer"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p90 overall
@@ -2953,8 +2945,7 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.50,
-          sum(rate(pyroscope_segment_writer_upload_duration_seconds_bucket{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
-          by (le))
+          sum(rate(pyroscope_segment_writer_upload_duration_seconds{namespace="$namespace",container="segment-writer"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p50 overall
@@ -3114,7 +3105,7 @@ panels:
         editorMode: code
         expr: >-
           sum by (status)
-          (rate(pyroscope_segment_writer_upload_duration_seconds_count{namespace="$namespace"}[$__rate_interval]))
+          (histogram_count(rate(pyroscope_segment_writer_upload_duration_seconds{namespace="$namespace"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: __auto
@@ -3126,7 +3117,7 @@ panels:
         editorMode: code
         expr: >-
           sum by (status)
-          (rate(pyroscope_segment_writer_hedged_upload_duration_seconds_count{namespace="$namespace"}[$__rate_interval]))
+          (histogram_count(rate(pyroscope_segment_writer_hedged_upload_duration_seconds{namespace="$namespace"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: '{{"{{status}}"}} (hedged)'
@@ -3220,8 +3211,8 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.99,
-          sum(rate(pyroscope_segment_writer_store_metadata_duration_seconds_bucket{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
-          by (le,pod))
+          sum(rate(pyroscope_segment_writer_store_metadata_duration_seconds{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
+          by (pod))
         hide: false
         instant: false
         legendFormat: p99 {{"{{pod}}"}}
@@ -3233,8 +3224,7 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.99,
-          sum(rate(pyroscope_segment_writer_store_metadata_duration_seconds_bucket{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
-          by (le))
+          sum(rate(pyroscope_segment_writer_store_metadata_duration_seconds{namespace="$namespace",container="segment-writer"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p99 overall
@@ -3246,8 +3236,7 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.90,
-          sum(rate(pyroscope_segment_writer_store_metadata_duration_seconds_bucket{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
-          by (le))
+          sum(rate(pyroscope_segment_writer_store_metadata_duration_seconds{namespace="$namespace",container="segment-writer"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p90 overall
@@ -3259,8 +3248,7 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.50,
-          sum(rate(pyroscope_segment_writer_store_metadata_duration_seconds_bucket{namespace="$namespace",container="segment-writer"}[$__rate_interval]))
-          by (le))
+          sum(rate(pyroscope_segment_writer_store_metadata_duration_seconds{namespace="$namespace",container="segment-writer"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p50 overall
@@ -3426,7 +3414,7 @@ panels:
         editorMode: code
         expr: >-
           sum by (status)
-          (rate(pyroscope_segment_writer_store_metadata_duration_seconds_count{namespace="$namespace"}[$__rate_interval]))
+          (histogram_count(rate(pyroscope_segment_writer_store_metadata_duration_seconds{namespace="$namespace"}[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: __auto
@@ -3530,8 +3518,8 @@ panels:
         editorMode: code
         expr: >-
           sum by (pod)
-          (irate(pyroscope_segment_writer_segment_ingest_bytes_sum{namespace="$namespace",
-          container="segment-writer"}[10m])) /
+          (histogram_sum(irate(pyroscope_segment_writer_segment_ingest_bytes{namespace="$namespace",
+          container="segment-writer"}[10m]))) /
 
           sum by (pod)
           (rate(container_cpu_usage_seconds_total{namespace="$namespace",
@@ -3954,9 +3942,9 @@ panels:
             editorMode: code
             expr: |-
               (
-                histogram_quantile(0.99,(sum by (le, pod) (
-                  irate(pyroscope_metastore_boltdb_persist_snapshot_duration_seconds_bucket{namespace="$namespace"}[$__rate_interval])))
-                ) * on(pod) group_left() (pyroscope_metastore_raft_state{namespace="$namespace", state="Leader"} >= 1) 
+                histogram_quantile(0.99,(sum by (pod) (
+                  irate(pyroscope_metastore_boltdb_persist_snapshot_duration_seconds{namespace="$namespace"}[$__rate_interval])))
+                ) * on(pod) group_left() (pyroscope_metastore_raft_state{namespace="$namespace", state="Leader"} >= 1)
               )
             hide: false
             instant: false
@@ -3969,11 +3957,11 @@ panels:
             editorMode: code
             expr: >-
               histogram_quantile(0.99,
-              sum(rate(pyroscope_request_duration_seconds_bucket{
+              sum(rate(pyroscope_request_duration_seconds{
                 namespace="$namespace",
                 method="gRPC",
                 route="/metastore.v1.IndexService/AddBlock",
-              }[$__rate_interval])) by (le))
+              }[$__rate_interval])))
             hide: false
             instant: false
             legendFormat: p99
@@ -3985,11 +3973,11 @@ panels:
             editorMode: code
             expr: >-
               histogram_quantile(0.95,
-              sum(rate(pyroscope_request_duration_seconds_bucket{
+              sum(rate(pyroscope_request_duration_seconds{
                 namespace="$namespace",
                 method="gRPC",
                 route="/metastore.v1.IndexService/AddBlock",
-              }[$__rate_interval])) by (le))
+              }[$__rate_interval])))
             hide: false
             instant: false
             legendFormat: p95
@@ -4083,12 +4071,12 @@ panels:
               uid: ${datasource}
             editorMode: code
             expr: |-
-              sum(rate(pyroscope_request_duration_seconds_count{
+              sum(histogram_count(rate(pyroscope_request_duration_seconds{
                 namespace="$namespace",
                 method="gRPC",
                 container="metastore",
                 route="/metastore.v1.IndexService/AddBlock",
-              }[$__rate_interval])) by (status_code)
+              }[$__rate_interval]))) by (status_code)
             hide: false
             instant: false
             legendFormat: '{{"{{status_code}}"}}'
@@ -4328,7 +4316,7 @@ panels:
             editorMode: code
             expr: >-
               sum by (shard)
-              (rate(pyroscope_segment_writer_client_sent_bytes_sum{namespace="$namespace"}[$__rate_interval]))
+              (histogram_sum(rate(pyroscope_segment_writer_client_sent_bytes{namespace="$namespace"}[$__rate_interval])))
             hide: false
             instant: false
             legendFormat: __auto
@@ -4411,7 +4399,7 @@ panels:
             editorMode: code
             expr: >-
               sum by (shard)
-              (rate(pyroscope_segment_writer_client_sent_bytes_sum{namespace="$namespace"}[$__rate_interval]))
+              (histogram_sum(rate(pyroscope_segment_writer_client_sent_bytes{namespace="$namespace"}[$__rate_interval])))
             hide: false
             instant: false
             legendFormat: __auto
@@ -4493,7 +4481,7 @@ panels:
             editorMode: code
             expr: >-
               sum by (shard)
-              (rate(pyroscope_segment_writer_client_sent_bytes_sum{namespace="$namespace"}[$__rate_interval]))
+              (histogram_sum(rate(pyroscope_segment_writer_client_sent_bytes{namespace="$namespace"}[$__rate_interval])))
             hide: false
             instant: false
             legendFormat: __auto
@@ -4575,7 +4563,7 @@ panels:
             editorMode: code
             expr: >-
               sum by (pod)
-              (rate(pyroscope_segment_writer_segment_ingest_bytes_sum{namespace="$namespace"}[$__rate_interval]))
+              (histogram_sum(rate(pyroscope_segment_writer_segment_ingest_bytes{namespace="$namespace"}[$__rate_interval])))
             legendFormat: __auto
             range: true
             refId: A
@@ -4655,7 +4643,7 @@ panels:
             editorMode: code
             expr: >-
               sum by (pod)
-              (rate(pyroscope_segment_writer_segment_ingest_bytes_sum{namespace="$namespace"}[$__rate_interval]))
+              (histogram_sum(rate(pyroscope_segment_writer_segment_ingest_bytes{namespace="$namespace"}[$__rate_interval])))
             legendFormat: __auto
             range: true
             refId: A
@@ -4745,7 +4733,7 @@ panels:
             editorMode: code
             expr: >-
               sum by (pod)
-              (rate(pyroscope_segment_writer_segment_ingest_bytes_count{namespace="$namespace"}[$__rate_interval]))
+              (histogram_count(rate(pyroscope_segment_writer_segment_ingest_bytes{namespace="$namespace"}[$__rate_interval])))
             legendFormat: __auto
             range: true
             refId: A
@@ -4825,7 +4813,7 @@ panels:
             editorMode: code
             expr: >-
               sum by (pod)
-              (rate(pyroscope_segment_writer_segment_ingest_bytes_count{namespace="$namespace"}[$__rate_interval]))
+              (histogram_count(rate(pyroscope_segment_writer_segment_ingest_bytes{namespace="$namespace"}[$__rate_interval])))
             legendFormat: __auto
             range: true
             refId: A

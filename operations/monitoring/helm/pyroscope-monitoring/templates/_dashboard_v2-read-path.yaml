@@ -574,11 +574,11 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.99,
-          sum(rate(pyroscope_request_duration_seconds_bucket{
+          sum(rate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/metastore.v1.MetadataQueryService/QueryMetadata",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p99
@@ -590,11 +590,11 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.95,
-          sum(rate(pyroscope_request_duration_seconds_bucket{
+          sum(rate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/metastore.v1.MetadataQueryService/QueryMetadata",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p95
@@ -688,11 +688,11 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.99,
-          sum(rate(pyroscope_request_duration_seconds_bucket{
+          sum(rate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/metastore.v1.MetadataQueryService/QueryMetadataLabels",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p99
@@ -704,11 +704,11 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.95,
-          sum(rate(pyroscope_request_duration_seconds_bucket{
+          sum(rate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/metastore.v1.MetadataQueryService/QueryMetadataLabels",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p95
@@ -891,11 +891,11 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: |-
-          sum(irate(pyroscope_request_duration_seconds_count{
+          sum(histogram_count(irate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/metastore.v1.MetadataQueryService/QueryMetadata",
-          }[$__rate_interval])) by (status_code)
+          }[$__rate_interval]))) by (status_code)
         hide: false
         instant: false
         legendFormat: __auto
@@ -988,11 +988,11 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: |-
-          sum(irate(pyroscope_request_duration_seconds_count{
+          sum(histogram_count(irate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/metastore.v1.MetadataQueryService/QueryMetadataLabels",
-          }[$__rate_interval])) by (status_code)
+          }[$__rate_interval]))) by (status_code)
         hide: false
         instant: false
         legendFormat: __auto
@@ -1087,9 +1087,9 @@ panels:
         editorMode: code
         expr: >-
           sum by (status_code)
-          (rate(pyroscope_request_duration_seconds_count{cluster=~"$cluster",
+          (histogram_count(rate(pyroscope_request_duration_seconds{cluster=~"$cluster",
           {{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
-          route=~".*pyroscope_render.*|.*pyroscope_label.*|.*querierservice.*"}[5m]))
+          route=~".*pyroscope_render.*|.*pyroscope_label.*|.*querierservice.*"}[5m])))
         legendFormat: '{{"{{status_code}}"}} '
         range: true
         refId: A
@@ -1180,8 +1180,8 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: >-
-          histogram_quantile(0.99, sum by (le,route) (
-          rate(pyroscope_request_duration_seconds_bucket{{ "{" }}{{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
+          histogram_quantile(0.99, sum by (route) (
+          rate(pyroscope_request_duration_seconds{{ "{" }}{{ include "pyroscope-monitoring.dashboards-ingest-selector" . }}, namespace=~"$namespace",
           cluster=~"$cluster",route=~".*pyroscope_render.*|.*pyroscope_label.*|.*querierservice.*"}[$__rate_interval])))
         hide: false
         instant: false
@@ -1294,11 +1294,11 @@ panels:
           uid: ${datasource}
         editorMode: code
         expr: |-
-          sum(irate(pyroscope_request_duration_seconds_count{
+          sum(histogram_count(irate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/query.v1.QueryBackendService/Invoke",
-          }[$__rate_interval])) by (status_code)
+          }[$__rate_interval]))) by (status_code)
         hide: false
         instant: false
         legendFormat: __auto
@@ -1389,11 +1389,11 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.99,
-          sum(rate(pyroscope_request_duration_seconds_bucket{
+          sum(rate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/query.v1.QueryBackendService/Invoke",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p99
@@ -1405,11 +1405,11 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.95,
-          sum(rate(pyroscope_request_duration_seconds_bucket{
+          sum(rate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/query.v1.QueryBackendService/Invoke",
-          }[$__rate_interval])) by (le))
+          }[$__rate_interval])))
         hide: false
         instant: false
         legendFormat: p95
@@ -1573,11 +1573,11 @@ panels:
         editorMode: code
         expr: >-
           histogram_quantile(0.99,
-          sum(rate(pyroscope_request_duration_seconds_bucket{
+          sum(rate(pyroscope_request_duration_seconds{
             namespace="$namespace",
             method="gRPC",
             route="/query.v1.QueryBackendService/Invoke",
-          }[$__rate_interval])) by (le,pod))
+          }[$__rate_interval])) by (pod))
         hide: false
         instant: false
         legendFormat: '{{"{{pod}}"}}'

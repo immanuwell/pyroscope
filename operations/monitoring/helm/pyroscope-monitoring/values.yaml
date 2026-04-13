@@ -145,7 +145,7 @@ dashboards:
 
   tenantQuery: |
     sum by (tenant, slug, org_name, environment) (
-      rate(pyroscope_distributor_received_decompressed_bytes_sum{cluster=~"$cluster",namespace=~"$namespace"}[$__rate_interval])
+      histogram_sum(rate(pyroscope_distributor_received_decompressed_bytes{cluster=~"$cluster",namespace=~"$namespace"}[$__rate_interval]))
     )
 
   # -- @ignored
