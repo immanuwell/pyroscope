@@ -4,9 +4,9 @@ dependencies:
   version: 0.44.2
 - name: alloy
   repository: https://grafana.github.io/helm-charts
-  version: 1.5.2
+  version: 1.8.0
 - name: minio
   repository: https://charts.min.io/
   version: 4.1.0
-digest: sha256:6539cf3e08af8a90406747cea8b186872b43b8cd33b19bb479e5d011daa90b7e
-generated: "2026-01-19T02:29:04.501652875Z"
+digest: sha256:9b36b5742095c9427f3888764af3c7bd6595cd2e9139650039955c994b80805b
+generated: "2026-04-27T02:03:43.960280635Z"
