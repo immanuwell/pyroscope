@@ -69,7 +69,10 @@ func labelValuesForMatchers(reader phlaredb.IndexReader, name string, matchers [
 			}
 			return nil, err
 		}
-		l[v] = struct{}{}
+		// Reader.LabelValueFor returns strings that alias the underlying
+		// index buffer. Clone the value to decouple it from the buffer
+		// lifetime (see comment in queryLabelValues for details).
+		l[strings.Clone(v)] = struct{}{}
 	}
 	if err = postings.Err(); err != nil {
 		return nil, err
