@@ -312,11 +312,11 @@ func TestDatasetMinMaxTime(t *testing.T) {
 	// per-tenant dataset index pseudo-dataset is appended after the last
 	// real dataset of each tenant.
 	expected := [][2]int{
-		{10, 1337},   // ta/svc1
-		{10, 1337},   // ta dataset index
-		{239, 420},   // tb/svc1
-		{420, 421},   // tb/svc2
-		{239, 421},   // tb dataset index
+		{10, 1337}, // ta/svc1
+		{10, 1337}, // ta dataset index
+		{239, 420}, // tb/svc1
+		{420, 421}, // tb/svc2
+		{239, 421}, // tb dataset index
 	}
 
 	require.Equal(t, len(expected), len(block.Datasets))
